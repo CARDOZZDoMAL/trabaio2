@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="PT">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.slim.js"
+    integrity="sha256-UgvvN8vBkgO0luPSUl2s8TIlOSYRoGFAX4jlCIm9Adc=" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+  <canvas id="quadro" width="300" height=300 style="border:1px solid black;"></canvas>
+  <br>
+  <label for="pontucao">Pontuacao</label>
+  <input type="number" id="pontuacao">
+
+
+  <script>
+
+
+    var canvas = $("#quadro")[0];
+    var ctx = canvas.getContext("2d");
+    var cobra = [];
+    var colisao = false;
+    var j = 0;
+    var detecta = false;
+
+
+    let ponto = document.getElementById('pontuacao');
+
+    function criarBloco(l, a, cor) {
+      return {
+        "vx": 0,
+        "vy": 0,
+        "x": 20,
+        "y": 20,
+        "l": l,
+        "a": a,
+        "cor": cor,
+        atualiza: function () {
+          this.x += this.vx;
+          this.y += this.vy;
+        },
+
+
+        desenharObjeto: function () {
+          //detectaLimite();
+          if (colisao) {
+            ctx.fillStyle = "red";
+          }
+          else {
+            ctx.fillStyle = this.cor;
+          }
+          ctx.fillRect(this.x, this.y, this.l, this.a);
+        }
+      }
+    }
+
+    function atualizaBloco() {
+
+
+/*
+      for (i = 1; i < cobra.length; i++) {
+        var anterior = cobra[i - 1];
+        var atual = cobra[i];
+
+
+
+        if (anterior.vx == 2) {
+          atual.x = anterior.x - anterior.l;
+          atual.y = anterior.y;
+        } else if (anterior.vx == -2) {
+          atual.y = anterior.y;
+          atual.x = anterior.x - anterior.l;
+
+        } else if (anterior.vy == 2) {
+          atual.x = anterior.x;
+          atual.y = anterior.y - anterior.a;
+
+        } else if (anterior.vy == -2) {
+          atual.y = anterior.y + anterior.a;
+          atual.x = anterior.x;
+        } 
+
+      };
+      */
+      for (let i = cobra.length-1; i >0; i--){
+        cobra[i].x = cobra[i-1].x;
+        cobra[i].y = cobra[i-1].y;
+      }
+      cobra[0].atualiza();
+    }
+    var obj2 = {
+      "vx": 0,
+      "vy": 0,
+      "x": Math.floor(Math.random() * 300) + 1,
+      "y": canvas.height / 2,
+      "l": 10,
+      "a": 10,
+      "cor": "pink",
+      desenharObjeto: function () {
+        //detectaLimite();
+        ctx.fillStyle = this.cor;
+        ctx.fillRect(this.x, this.y, this.l, this.a);
+      },
+
+      desenharObjeto2: function (x) {
+        //detectaLimite();
+        ctx.fillStyle = this.cor;
+        ctx.fillRect(this.x, this.y, this.l, this.a);
+      }
+    }
+
+    var cabeca = criarBloco(20, 20, "orange");
+    cobra.push(cabeca);
+
+
+    function detectaColisao(o1, o2) {
+      var top1 = o1.y;
+      var top2 = o2.y;
+      var esq1 = o1.x;
+      var esq2 = o2.x;
+      var dir1 = o1.x + o1.l;
+      var dir2 = o2.x + o2.l;
+      var base1 = o1.y + o1.a;
+      var base2 = o2.y + o2.a;
+      if (base1 > top2 && dir1 > esq2 && base2 > top1 && dir2 > esq1) {
+        colisao = true;
+      }
+      else {
+        colisao = false;
+      }
+    }
+
+
+    function desenharTela() {
+
+      console.log(cobra.length);
+      apagarTela();
+      atualizaBloco();
+
+     
+
+      detectaColisao(cabeca, obj2);
+      detectaLimite(cabeca);
+
+
+     
+
+
+      if (colisao === true) {
+        j = j + 1;
+        ponto.value = j;
+        cobra.push(criarBloco(20, 20, "yellow"));
+        obj2.x = Math.floor(Math.random() * 300) + 1;
+        obj2.y = Math.floor(Math.random() * 300) + 1;
+
+      }
+      if (detecta === true) {
+        alert("pontuação: " + j + "\ngame over \n(clique f5 para jogar novamente)");
+      }
+
+      cobra.forEach(function (bloco) {
+        bloco.desenharObjeto();
+      })
+
+      obj2.desenharObjeto();
+
+      requestAnimationFrame(desenharTela);
+    }
+
+
+    function detectaLimite() {
+      if (cabeca.x < 0) {
+        cabeca.x = 0;
+        cabeca.vx = 0;
+        detecta = true;
+      }
+      if (cabeca.y < 0) {
+        cabeca.y = 0;
+        cabeca.vy = 0;
+        detecta = true;
+      }
+      if (cabeca.x + cabeca.l > canvas.width) {
+        cabeca.x = canvas.width - cabeca.l;
+        cabeca.vx = 0;
+        detecta = true;
+      }
+      if (cabeca.y + cabeca.a > canvas.height) {
+        cabeca.y = canvas.height - cabeca.a;
+        cabeca.vy = 0;
+        detecta = true;
+      }
+    }
+    function apagarTela() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+
+    }
+    desenharTela();
+    $(window).keydown(function (event) {
+      if (event.which == 37) { //esquerda
+        cabeca.vx -= 2;
+        cabeca.vy = 0;
+        //apagarTela();
+        //desenharObjeto();
+      }
+      if (event.which == 39) { //direita
+        cabeca.vx += 2;
+        cabeca.vy = 0;
+        //apagarTela();
+        //desenharObjeto();
+      }
+      if (event.which == 38) { //cima
+        cabeca.vy -= 2;
+        cabeca.vx = 0;
+        //apagarTela();
+        //desenharObjeto();
+      }
+      if (event.which == 40) { //baixo
+        cabeca.vy += 2;
+        cabeca.vx = 0;
+
+        //apagarTela();
+        //desenharObjeto();
+      }
+    });
+  </script>
+</body>
+
+</html>
